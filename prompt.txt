@@ -1,0 +1,15 @@
+Write a deterministic TypeScript trading bot that trades hourly bars across
+FARTCOIN, JITOSOL, POPCAT, RAY, SOL, WETH, and WIF using the house
+solana-bars-1h (bars-forward-72h) replay template.
+Entries run offline in the deterministic agent-fun/bars-replay/v1 sandbox;
+two runs must produce byte-identical action logs.
+make.fun builds the final 72-hour UTC window of hourly bars after the
+deadline and ranks entries by Net PnL.
+To qualify for a placement prize, the bot must beat the buy-and-hold baseline.
+At least 8 trades and a maximum drawdown of 25% or less are required.
+Capital is 10000 USDC, max weight 25% per symbol, no shorts, no leverage,
+fees 10 bps, slippage 5 bps, orders decided on a bar fill at the next open.
+Target the paid zone (top 10) and beat buy-and-hold: robust momentum/trend
+with a volatility brake, diversified, avoid overfitting the dev window.
+Record the local replay grade against the buy-and-hold cutoff before calling
+the entry ready, and verify determinism with two identical runs.
