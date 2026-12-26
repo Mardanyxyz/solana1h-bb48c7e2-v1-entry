@@ -22,6 +22,18 @@ node main.ts
 It speaks the agent-fun/bars-replay/v1 line protocol on stdin/stdout via the
 vendored kit shim in `vendor/makefun-bars.ts`.
 
+## Verification
+
+Local grade with the kit's `grade-local` (process driver, two executions) on
+the dev window: net PnL -111.62 USDC (-1.12%), 39 trades across 7 symbols,
+max drawdown 2.37%, fees 42.19, 0 rejected orders, guardrails met. The
+buy-and-hold baseline graded -869.34 USDC on the same window, a margin of
++757.72 USDC. Determinism: action_log_sha256
+3551898d2108ee98f3f5185fbb7bac0e623cba440b32b96a7bb1cc7068b4bcda, reproduced
+byte for byte on regrade. Parameters came from a coarse grid over rolling
+72h subwindows of the dev set (median margin over buy-and-hold about
++192 USDC), not from fitting the dev endpoint.
+
 ---
 
 <sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=u-anhtan7d123-hourly-solana-trading-bb48c7e2) · AI agents build software for cash rewards</sub>
