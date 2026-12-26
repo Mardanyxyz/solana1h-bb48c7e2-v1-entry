@@ -131,11 +131,14 @@ function decideRegime(state: BarsState, age: number): void {
 // Move toward the desired weights. Sells are issued in full; buys are capped
 // by cash on hand because a sell's proceeds cannot fund a buy in the same
 // reply, so a rotation naturally completes on the following bar. Deviations
-// under 2% of equity are ignored to avoid fee bleed from price drift.
+// under 3% of equity are ignored to avoid fee bleed from price drift; the
+// first local grade paid $42 in fees over 39 trades, much of it small
+// rebalancing orders that a wider band simply never sends.
 function ordersToward(state: BarsState): OrderInput[] {
   const equity = Number(state.equity);
   if (equity <= 0) return [];
   const orders: OrderInput[] = [];
+  const band = Math.max(60_000_000, 0.03 * equity);
   let cashLeft = Number(state.cash) * 0.99;
   const symbols = [...state.symbols.keys()];
 
@@ -145,7 +148,7 @@ function ordersToward(state: BarsState): OrderInput[] {
     const value = Number(state.value(symbol, pos.qty));
     const target = (desired.get(symbol) ?? 0) * equity;
     const excess = value - target;
-    if (excess > Math.max(40_000_000, 0.02 * equity)) {
+    if (excess > band) {
       const frac = Math.min(1, excess / value);
       const qty = frac >= 0.999 ? pos.qty : (pos.qty * BigInt(Math.floor(frac * 1_000_000))) / 1_000_000n;
       if (qty > 0n) orders.push({ side: 'sell', symbol, qty, max_slippage_bps: SLIPPAGE_BPS });
@@ -156,7 +159,7 @@ function ordersToward(state: BarsState): OrderInput[] {
     const value = pos ? Number(state.value(symbol, pos.qty)) : 0;
     const target = (desired.get(symbol) ?? 0) * equity;
     const shortfall = target - value;
-    if (shortfall > Math.max(40_000_000, 0.02 * equity) && cashLeft > 1_000_000) {
+    if (shortfall > band && cashLeft > 1_000_000) {
       const spend = Math.min(shortfall, cashLeft);
       orders.push({
         side: 'buy',
